@@ -1,4 +1,4 @@
-# gtaVI-mods
+# GTA VI (PC) Mods
 
 Collection of my GTA VI mods for PC. They run on larp-more-better with VISE 1.2 or newer.
 
