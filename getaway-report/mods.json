@@ -1,0 +1,32 @@
+{
+  "schema": "vise.mod_package.v1",
+  "author": "davehornik",
+  "target_build": "1.0.2.1",
+  "id": "getaway-report",
+  "name": "Getaway Report",
+  "version": "1.0.0",
+  "type": "luau",
+  "vise_abi": "1.11",
+  "description": "A neon card that tells you how the police chase went.",
+  "requires_libs": [
+    "menu_bridge"
+  ],
+  "files": [
+    "scripts/getaway_report.luau",
+    "scripts/lib/getaway_report_look.luau",
+    "scripts/getaway_report/glow.png",
+    "scripts/getaway_report/star.png",
+    "scripts/getaway_report/star-off.png",
+    "scripts/getaway_report/fonts/labels.ttf",
+    "scripts/getaway_report/fonts/numbers.ttf",
+    "scripts/getaway_report/fonts/title.ttf",
+    "scripts/getaway_report/fonts/OFL-pacifico.txt",
+    "scripts/getaway_report/fonts/OFL-sairaextracondensed.txt",
+    "scripts/getaway_report/fonts/OFL-sofiasanscondensed.txt",
+    "scripts/getaway_report/own/escaped.png",
+    "scripts/getaway_report/own/off.png",
+    "scripts/getaway_report/own/wasted.png",
+    "scripts/getaway_report/own/busted.png",
+    "scripts/getaway_report/own/Pricedown Bl.otf"
+  ]
+}

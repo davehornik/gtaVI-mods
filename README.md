@@ -32,6 +32,16 @@ Feel the weight of the car. The camera is thrown forward when you brake, pressed
 
 <img src="images/road.png" width="100%" alt="">
 
+### [Getaway Report](getaway-report)
+
+<a href="getaway-report"><img src="getaway-report/images/cover.jpg" width="560" alt="Getaway Report"></a>
+
+Lose the police, or don't: when the chase is over, a neon card tells you how it went.
+
+**[Download 1.0.0](https://github.com/davehornik/gtaVI-mods/releases/tag/getaway-report-v1.0.0)** · [Read more and settings](getaway-report) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=getaway-report.yml)
+
+<img src="images/road.png" width="100%" alt="">
+
 ## Install
 
 Every mod is a download of its own, so take only the ones you want.

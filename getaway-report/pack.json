@@ -1,0 +1,18 @@
+{
+  "scripts/getaway_report.luau": "getaway_report.luau",
+  "scripts/lib/getaway_report_look.luau": "lib/getaway_report_look.luau",
+  "scripts/getaway_report/glow.png": "assets/getaway_report/glow.png",
+  "scripts/getaway_report/star.png": "assets/getaway_report/star.png",
+  "scripts/getaway_report/star-off.png": "assets/getaway_report/star-off.png",
+  "scripts/getaway_report/fonts/labels.ttf": "assets/getaway_report/fonts/labels.ttf",
+  "scripts/getaway_report/fonts/numbers.ttf": "assets/getaway_report/fonts/numbers.ttf",
+  "scripts/getaway_report/fonts/title.ttf": "assets/getaway_report/fonts/title.ttf",
+  "scripts/getaway_report/fonts/OFL-pacifico.txt": "assets/getaway_report/fonts/OFL-pacifico.txt",
+  "scripts/getaway_report/fonts/OFL-sairaextracondensed.txt": "assets/getaway_report/fonts/OFL-sairaextracondensed.txt",
+  "scripts/getaway_report/fonts/OFL-sofiasanscondensed.txt": "assets/getaway_report/fonts/OFL-sofiasanscondensed.txt",
+  "scripts/getaway_report/own/escaped.png": "assets/getaway_report/own/escaped.png",
+  "scripts/getaway_report/own/off.png": "assets/getaway_report/own/off.png",
+  "scripts/getaway_report/own/wasted.png": "assets/getaway_report/own/wasted.png",
+  "scripts/getaway_report/own/busted.png": "assets/getaway_report/own/busted.png",
+  "scripts/getaway_report/own/Pricedown Bl.otf": "assets/getaway_report/own/Pricedown Bl.otf"
+}
