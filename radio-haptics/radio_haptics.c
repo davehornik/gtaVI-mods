@@ -22,7 +22,7 @@
 #include "vise_menu_ext.h"
 #include "dsp.h"
 
-#define VERSION "1.0.0"
+#define VERSION "1.0.1"
 #define GAME_STAMP 0x6AF783D4u
 #define GAME_SIZE 0x0B06D000u
 #define RVA_CONTEXT 0x4e596ffull      // mov rcx,rsi; call step; cmp byte [rsi+806h],1
@@ -193,7 +193,8 @@ static uintptr_t find_game(void)
             continue;
         memcpy(&stamp, h + pe + 8, 4);
         memcpy(&size, h + pe + 24 + 56, 4);
-        if (stamp == GAME_STAMP && size == GAME_SIZE)
+        // Tequila Native maps the game with more behind it, and says so in the header
+        if (stamp == GAME_STAMP && size >= GAME_SIZE)
             return base;
     }
     return 0;

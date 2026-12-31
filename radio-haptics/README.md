@@ -30,6 +30,7 @@ The same settings, and the frequency band, are in `bin/plugins/RadioHaptics.ini`
 
 - Works with all of the game's stations, and with GTA VI Spotify Radio. That mod is not needed.
 - It only does something in game build 1.0.2.1. In any other build it leaves the game alone.
+- Since 1.0.1 it should also find the game on Tequila. I test only on larp-more-better, so please report how it goes.
 - Do not use "Reload Eligible Plugins" in VISE while Spotify Radio is installed: song names disappear until a restart. That is not caused by this mod.
 
 ## Uninstall

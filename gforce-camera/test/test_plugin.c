@@ -88,7 +88,7 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0); timeBeginPeriod(1); mainf = ConvertThreadToFiber(NULL);
     host.size = sizeof host; host.abi_major = 1; host.abi_minor = 11; host.log = log_; host.register_script = reg; host.unregister_script = unreg; host.script_wait = wait_; host.invoke_native = native;
     OK(load() == VISE_OK && strstr(logs, "not game build")); unload(); logs[0] = 0;
-    G = VirtualAlloc(NULL, 0x0B06D000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE); uint32_t pe = 0x80, st = 0x6AF783D4, sz = 0x0B06D000;
+    G = VirtualAlloc(NULL, 0x0B06D000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE); uint32_t pe = 0x80, st = 0x6AF783D4, sz = strstr(GetCommandLineA(), "native") ? 0x0B3A0000 : 0x0B06D000;   // Tequila Native says more
     memcpy(G, "MZ", 2); memcpy(G + 0x3C, &pe, 4); memcpy(G + pe, "PE\0\0", 4); memcpy(G + pe + 8, &st, 4); memcpy(G + pe + 80, &sz, 4);
     static const uint8_t site[] = { 0x48,0x89,0xF1,0x48,0x89,0xFA,0x48,0x89,0x86,0x70,8,0,0, 0xE8,0,0,0,0, 0xC5,0xF8,0x28,0x74,0x24,0x30, 0x48,0x83,0xC4,0x48,0x5F,0x5E,0xC3 };
     static const uint8_t in[] = { 0x56,0x57,0x48,0x83,0xEC,0x48,0xC5,0xF8,0x29,0x74,0x24,0x30,0x48,0x89,0xCE,0x48,0x89,0xD7,0xFF,0x25,0,0,0,0 };
@@ -111,7 +111,7 @@ int main(void)
     first = 0; vel[1] = 40; drive(0, 0, 0.6); drive(0, -10, 1.2); printf("     third person: %+.3f\n", dy); OK(dy > 0.3f && dy < 0.361f);
     script_off = 1; drive(0, 0, 0.3); OK(dy > 0.3f); drive(0, 0, 1.5); OK(dy == 0); script_off = 0;         // the pause menu
     vel[1] = 40; drive(0, 0, 0.5); drive(0, -10, 0.8); deaf = 1; drive(0, -10, 0.1); OK(dy > 0.25f); drive(0, -10, 1.5); OK(dy == 0); deaf = 0;
-    cls = 16; car[0] = 9; vel[1] = 40; drive(0, 0, 0.3); drive(0, -10, 0.8); OK(dy == 0); cls = 1; car[0] = 7; OK(strstr(logs, "third person in") && strstr(logs, "first person in"));
+    cls = 16; car[0] = 9; vel[1] = 40; drive(0, 0, 0.3); drive(0, -10, 0.8); OK(dy == 0); cls = 1; car[0] = 7; OK(strstr(logs, "third person in") && strstr(logs, "first person in")); OK(strstr(logs, "you are aiming") && strstr(logs, "not the one shown"));
     frame[0] = 3; vel[1] = 40; drive(0, 0, 0.3); drive(0, -10, 0.8); OK(dy == 0); frame[0] = 1; frame[13] = 20;                  // not a camera: hands off
     // the menu
     OK(*pages == 1 && *live == 8 + 3 + 2 && row("Braking")->v == 18 && !strcmp(row("Now")->text, "third person"));

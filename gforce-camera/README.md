@@ -33,6 +33,7 @@ The same settings are in `bin/plugins/GForceCamera.ini`. The file is made on the
 - It lets go while you aim, in cinematic cameras, and in planes and helicopters.
 - In third person the camera can reach into a wall for a moment when you are right in front of one.
 - It only does something in game build 1.0.2.1. In any other build it leaves the game alone.
+- Since 1.0.1 it should also find the game on Tequila. I test only on larp-more-better, so please report how it goes.
 
 ## Uninstall
 
@@ -54,7 +55,7 @@ With [Zig](https://ziglang.org) 0.17.1 in Git Bash:
 ```sh
 cd gforce-camera
 ZIG=/path/to/zig.exe sh build.sh
-cd build && ./test_motion.exe && ./test_plugin.exe
+cd build && ./test_motion.exe && ./test_plugin.exe && ./test_plugin.exe native
 cd ../.. && python pack.py gforce-camera         # makes gforce-camera/dist/GForceCamera-<version>.zip
 ```
 

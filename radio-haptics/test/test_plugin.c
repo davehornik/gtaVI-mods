@@ -40,7 +40,7 @@ int main(int argc, char **argv)
     OK(init && down);
     OK(init(&host, &info) == VISE_OK && strstr(logs, "not game build")); down(&host); FreeLibrary(m); logs[0] = 0;
     G = VirtualAlloc(NULL, 0x0B06D000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-    uint32_t pe = 0x80, st = 0x6AF783D4, sz = 0x0B06D000; memcpy(G, "MZ", 2); memcpy(G + 0x3C, &pe, 4); memcpy(G + pe, "PE\0\0", 4); memcpy(G + pe + 8, &st, 4); memcpy(G + pe + 80, &sz, 4);
+    uint32_t pe = 0x80, st = 0x6AF783D4, sz = 0x0B3A0000 /* as Tequila Native says it; the menu test has the usual */; memcpy(G, "MZ", 2); memcpy(G + 0x3C, &pe, 4); memcpy(G + pe, "PE\0\0", 4); memcpy(G + pe + 8, &st, 4); memcpy(G + pe + 80, &sz, 4);
     m = LoadLibraryA(argv[1]); init = (void *)GetProcAddress(m, "vise_plugin_init"); down = (void *)GetProcAddress(m, "vise_plugin_shutdown");
     OK(init(&host, &info) == VISE_OK && strstr(logs, "not as expected")); down(&host); FreeLibrary(m); logs[0] = 0;
     static const uint8_t ctx[] = { 0x48,0x89,0xF1,0xE8,0x59,2,0,0,0x80,0xBE,6,8,0,0,1, 0x48,0x83,0xC4,0x20,0x5E,0xC3 }, in[] = { 0x56,0x48,0x83,0xEC,0x20,0x48,0x89,0xCE,0xFF,0x25,0,0,0,0 };

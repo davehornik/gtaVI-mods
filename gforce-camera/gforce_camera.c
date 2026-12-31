@@ -19,7 +19,7 @@
 #include "vise_menu_ext.h"
 #include "motion.h"
 
-#define VERSION "1.0.0"
+#define VERSION "1.0.1"
 #define GAME_STAMP 0x6AF783D4u
 #define GAME_SIZE 0x0B06D000u
 #define RVA_CALL 0x04A24896ull
@@ -170,7 +170,8 @@ static uintptr_t find_game(void)
             continue;
         memcpy(&stamp, h + pe + 8, 4);
         memcpy(&size, h + pe + 24 + 56, 4);
-        if (stamp == GAME_STAMP && size == GAME_SIZE)
+        // Tequila Native maps the game with more behind it, and says so in the header
+        if (stamp == GAME_STAMP && size >= GAME_SIZE)
             return base;
     }
     return 0;
@@ -351,6 +352,16 @@ static int vec(Native *n, const uint64_t *entity, int blanks, float v[3])
     return 1;
 }
 
+// For the log: why the picture stays still in a vehicle, each reason once.
+static void still(int which, const char *why)
+{
+    static int said;
+    if (said & (1 << which))
+        return;
+    said |= 1 << which;
+    say("in a vehicle, but the picture is left alone: %s (first person: %s)", why, yes(&nFirst, NULL, 3) ? "yes" : "no");
+}
+
 static Pull look(float dt, float *speed)
 {
     static Meter meter;
@@ -377,8 +388,14 @@ static Pull look(float dt, float *speed)
         return p;
     *speed = dot3(f, v) * 3.6f;
     // Aiming needs the picture where the game has it; film cameras are not the player's.
-    if (yes(&nAim, NULL, 0) || (!yes(&nCamera, NULL, 0) && !nCamera.said))
+    if (yes(&nAim, NULL, 0)) {
+        still(0, "the game says you are aiming");
         return p;
+    }
+    if (!yes(&nCamera, NULL, 0) && !nCamera.said) {
+        still(1, "the game's own camera is not the one shown");
+        return p;
+    }
     p.view = yes(&nFirst, NULL, 3) ? VIEW_FIRST : VIEW_THIRD;
     return p;
 none:

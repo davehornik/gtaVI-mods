@@ -4,7 +4,7 @@
   "target_build": "1.0.2.1",
   "id": "gforce-camera",
   "name": "GForceCamera",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "plugin",
   "vise_abi": "1.11",
   "description": "The camera gives way when you brake, speed up and turn.",
