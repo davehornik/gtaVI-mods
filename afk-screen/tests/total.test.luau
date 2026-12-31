@@ -1,0 +1,63 @@
+local T = require("vise_test")
+-- What earlier sessions left; test_restart: see test.sh
+local function restart()
+    T.reload("afk_screen") T.wait(300)
+end
+local function ask(what: string): any
+    vise.events.emit("afk_screen:ask")
+    local e = T.events("afk_screen:" .. what)
+    return e[#e].payload
+end
+local function file(): any
+    local t = T.storage_read("afk_screen")
+    return (t :: any).totals
+end
+T.test("a new session starts at zero, all time goes on", function()
+    T.storage_seed("afk_screen", { test_restart = true, totals = { played = 7200, distance = 50000, top_speed = 60, money = 1000000, chase = 300, wasted = 7 } })
+    restart()
+    T.equal(ask("session").played, 0)
+    T.equal(ask("totals").played, 7200) T.equal(ask("totals").money, 1000000) T.equal(ask("totals").wasted, 7)
+end)
+T.test("sums are added up, records are kept", function()
+    T.fake("PLAYER::PLAYER_PED_ID", "h", 1)
+    T.fake("ENTITY::GET_ENTITY_SPEED", "f32", 40)
+    T.press("E") T.wait(30000)
+    T.near(ask("totals").played, 7230, 1.5) T.equal(ask("totals").top_speed, 60)
+    T.fake("ENTITY::GET_ENTITY_SPEED", "f32", 70) T.wait(500)
+    T.equal(ask("totals").top_speed, 70)
+end)
+T.test("saved every minute, and on the way into a pause", function()
+    T.press("E") T.wait(35000)
+    local a = file().played
+    T.truthy(a > 7250)
+    T.press("E") T.wait(10000)
+    T.equal(file().played, a)
+    T.fake("MISC::_GET_PAUSE_STATE_FLAGS", "b", true) T.wait(500)
+    T.near(file().played, a + 10, 6)
+    T.fake("MISC::_GET_PAUSE_STATE_FLAGS", "b", false) T.wait(500)
+end)
+T.test("a death is saved at once", function()
+    T.fake("ENTITY::IS_ENTITY_DEAD", "b", true) T.wait(500)
+    T.equal(file().wasted, 8)
+    T.fake("ENTITY::IS_ENTITY_DEAD", "b", false) T.wait(500)
+end)
+T.test("reloads do not count this session twice", function()
+    for _ = 1, 3 do T.reload("afk_screen") T.wait(300) end
+    T.truthy(ask("session").played > 60)
+    T.near(ask("totals").played - ask("session").played, 7200, 0.01)
+    T.equal(ask("totals").wasted, 8)
+    T.equal(T.log_count("could not be saved"), 0)
+end)
+T.test("the switch is kept", function()
+    vise.events.emit("afk_screen:set", { key = "show_total", value = 0 }) T.wait(200)
+    T.equal((T.storage_read("afk_screen") :: any).show_total, false)
+end)
+T.test("the next start of the game goes on from the file", function()
+    T.fake("MISC::_GET_PAUSE_STATE_FLAGS", "b", true) T.wait(500)
+    local all = (T.storage_read("afk_screen") :: any)
+    all.test_restart = true
+    T.storage_seed("afk_screen", all)
+    restart()
+    T.equal(ask("session").played, 0)
+    T.near(ask("totals").played, all.totals.played, 0.01) T.equal(ask("totals").wasted, 8)
+end)

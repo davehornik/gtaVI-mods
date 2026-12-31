@@ -1,0 +1,6 @@
+build/
+dist/
+radio-haptics/test/radio.f32
+.env
+.env.*
+!.env.example

@@ -1,0 +1,28 @@
+name: G-Force Camera
+description: A problem with G-Force Camera, or an idea for it
+labels: ["gforce-camera"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, or what would you like?
+      description: For a problem, also what you did just before it. A screenshot or video helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the mod
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Game build and VISE version
+      placeholder: 1.0.2.1, VISE 1.2
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Other mods you use, or lines about this mod from the VISE log. Look for your user name in the log and remove it.

@@ -1,0 +1,14 @@
+{
+  "scripts/afk_screen.luau": "afk_screen.luau",
+  "scripts/lib/afk_screen_look.luau": "lib/afk_screen_look.luau",
+  "plugins/AFKScreenMenu.asi": "build/AFKScreenMenu.asi",
+  "scripts/afk_screen/glow.png": "assets/afk_screen/glow.png",
+  "scripts/afk_screen/fonts/labels.ttf": "assets/afk_screen/fonts/labels.ttf",
+  "scripts/afk_screen/fonts/numbers.ttf": "assets/afk_screen/fonts/numbers.ttf",
+  "scripts/afk_screen/fonts/title.ttf": "assets/afk_screen/fonts/title.ttf",
+  "scripts/afk_screen/fonts/OFL-pacifico.txt": "assets/afk_screen/fonts/OFL-pacifico.txt",
+  "scripts/afk_screen/fonts/OFL-sairaextracondensed.txt": "assets/afk_screen/fonts/OFL-sairaextracondensed.txt",
+  "scripts/afk_screen/fonts/OFL-sofiasanscondensed.txt": "assets/afk_screen/fonts/OFL-sofiasanscondensed.txt",
+  "scripts/afk_screen/own/RAGE.TTF": "assets/afk_screen/own/RAGE.TTF",
+  "scripts/afk_screen/own/Pricedown Bl.otf": "assets/afk_screen/own/Pricedown Bl.otf"
+}

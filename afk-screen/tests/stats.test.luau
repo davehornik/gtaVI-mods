@@ -1,0 +1,42 @@
+local T = require("vise_test")
+-- The numbers are looked at through a reload: the script hands them over with vise.hot.
+T.test("adds up distance and speed, and skips a teleport", function()
+    T.fake("PLAYER::PLAYER_PED_ID", "h", 1)
+    T.fake("ENTITY::GET_ENTITY_SPEED", "f32", 20)
+    for i = 1, 40 do
+        T.fake("ENTITY::GET_ENTITY_COORDS", "v3", i * 5, 0, 0)
+        T.wait(250)
+    end
+    T.fake("ENTITY::GET_ENTITY_COORDS", "v3", 9000, 0, 0)
+    T.wait(1000)
+    vise.events.emit("afk_screen:ask")
+    local e = T.events("afk_screen:session")
+    T.equal(#e, 1)
+    T.near(e[1].payload.distance, 195, 11)
+    T.near(e[1].payload.top_speed, 20)
+    T.reload("afk_screen") T.wait(100)
+    vise.events.emit("afk_screen:ask")
+    e = T.events("afk_screen:session")
+    T.near(e[#e].payload.distance, 195, 11)
+end)
+T.test("counts time played, but not pauses or time away", function()
+    local function played(): number
+        vise.events.emit("afk_screen:ask")
+        local e = T.events("afk_screen:session")
+        return e[#e].payload.played
+    end
+    vise.events.emit("afk_screen:set", { key = "delay", value = 120 })
+    T.press("E") T.wait(300)
+    local a = played()
+    T.wait(60000)
+    T.near(played() - a, 60, 0.4)
+    T.fake("MISC::_GET_PAUSE_STATE_FLAGS", "b", true) T.wait(300)
+    a = played()
+    T.wait(30000)
+    T.near(played(), a, 0.01)
+    T.unfake("MISC::_GET_PAUSE_STATE_FLAGS")
+    T.wait(121000) -- away now
+    a = played()
+    T.wait(30000)
+    T.near(played(), a, 0.01)
+end)

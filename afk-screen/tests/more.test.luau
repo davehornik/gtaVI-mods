@@ -1,0 +1,72 @@
+local T = require("vise_test")
+local wallet, bank = 0, 0
+local function money(w: number, b: number)
+    wallet, bank = w, b
+    T.fake("VISE::_ADD_CASH", "i64", w) -- the wallet and the stash read the same here
+    T.fake("VISE::_GET_BANK_BALANCE", "i64", b)
+end
+local function session(): any
+    vise.events.emit("afk_screen:ask")
+    local e = T.events("afk_screen:session")
+    return e[#e].payload
+end
+local function start()
+    T.reset()
+    T.fake("PLAYER::PLAYER_PED_ID", "h", 1)
+end
+T.test("money: income counts, spending and the first look do not", function()
+    start() money(100, 5000) T.wait(20000)
+    T.equal(session().money, 0)
+    money(100, 7500) T.wait(5000)
+    T.equal(session().money, 2500)
+    money(100, 1000) T.wait(5000)
+    T.equal(session().money, 2500)
+    money(100, 1300) T.wait(5000)
+    T.equal(session().money, 2800)
+end)
+T.test("money: another character or save is not income", function()
+    local had = session().money
+    T.fake("ENTITY::GET_ENTITY_MODEL", "u64", 77)
+    money(100, 90000) T.wait(6000)
+    T.equal(session().money, had)
+    T.fake("DLC::GET_IS_LOADING_SCREEN_ACTIVE", "b", true) T.wait(1000)
+    money(0, 0) T.fake("DLC::GET_IS_LOADING_SCREEN_ACTIVE", "b", false) T.wait(12000)
+    money(100, 250000) T.wait(8000)
+    T.equal(session().money, had)
+    money(100, 250010) T.wait(5000)
+    T.equal(session().money, had + 10)
+end)
+T.test("money: unreadable for a while is not income", function()
+    local had = session().money
+    money(-1, -1) T.wait(5000)
+    money(100, 250010) T.wait(5000)
+    T.equal(session().money, had)
+end)
+T.test("the longest chase stays, a pause does not count", function()
+    start()
+    T.fake("PLAYER::GET_PLAYER_WANTED_LEVEL", "i32", 2) T.wait(30000)
+    T.fake("MISC::_GET_PAUSE_STATE_FLAGS", "b", true) T.wait(20000)
+    T.fake("MISC::_GET_PAUSE_STATE_FLAGS", "b", false) T.wait(10000)
+    T.fake("PLAYER::GET_PLAYER_WANTED_LEVEL", "i32", 0) T.wait(1000)
+    T.near(session().chase, 40, 1.5)
+    T.fake("PLAYER::GET_PLAYER_WANTED_LEVEL", "i32", 1) T.wait(10000)
+    T.fake("PLAYER::GET_PLAYER_WANTED_LEVEL", "i32", 0) T.wait(1000)
+    T.near(session().chase, 40, 1.5)
+end)
+T.test("a death counts once, however long it takes", function()
+    start() T.wait(500)
+    local had = session().wasted
+    for _ = 1, 2 do
+        T.fake("ENTITY::IS_ENTITY_DEAD", "b", true) T.wait(6000)
+        T.fake("DLC::GET_IS_LOADING_SCREEN_ACTIVE", "b", true) T.wait(3000)
+        T.fake("DLC::GET_IS_LOADING_SCREEN_ACTIVE", "b", false) T.wait(1000)
+        T.fake("ENTITY::IS_ENTITY_DEAD", "b", false) T.wait(1000)
+    end
+    T.equal(session().wasted, had + 2)
+end)
+T.test("a reload keeps all of it", function()
+    local a = session()
+    T.reload("afk_screen") T.wait(200)
+    local b = session()
+    T.equal(b.money, a.money) T.equal(b.wasted, a.wasted) T.equal(b.chase, a.chase)
+end)

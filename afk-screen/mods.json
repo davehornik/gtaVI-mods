@@ -1,0 +1,28 @@
+{
+  "schema": "vise.mod_package.v1",
+  "author": "davehornik",
+  "target_build": "1.0.2.1",
+  "id": "afk-screen",
+  "name": "AFK Screen",
+  "version": "1.0.2",
+  "type": "luau",
+  "vise_abi": "1.11",
+  "description": "A neon idle screen with your session, the whole story and your milestones.",
+  "requires_libs": [
+    "menu_bridge"
+  ],
+  "files": [
+    "scripts/afk_screen.luau",
+    "scripts/lib/afk_screen_look.luau",
+    "plugins/AFKScreenMenu.asi",
+    "scripts/afk_screen/glow.png",
+    "scripts/afk_screen/fonts/labels.ttf",
+    "scripts/afk_screen/fonts/numbers.ttf",
+    "scripts/afk_screen/fonts/title.ttf",
+    "scripts/afk_screen/fonts/OFL-pacifico.txt",
+    "scripts/afk_screen/fonts/OFL-sairaextracondensed.txt",
+    "scripts/afk_screen/fonts/OFL-sofiasanscondensed.txt",
+    "scripts/afk_screen/own/RAGE.TTF",
+    "scripts/afk_screen/own/Pricedown Bl.otf"
+  ]
+}
