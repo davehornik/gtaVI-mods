@@ -10,6 +10,8 @@ Leave the controller alone for a while and a neon sign lights up with what you h
 
 **[Download 1.0.2](https://github.com/davehornik/gtaVI-mods/releases/tag/afk-screen-v1.0.2)** · [Read more and settings](afk-screen) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=afk-screen.yml)
 
+<img src="images/road.png" width="100%" alt="">
+
 ### [RadioHaptics](radio-haptics)
 
 <a href="radio-haptics"><img src="radio-haptics/images/cover.jpg" width="560" alt="RadioHaptics"></a>
@@ -18,6 +20,8 @@ Feel the car radio. The bass of whatever is playing goes into the haptics of you
 
 **[Download 1.0.0](https://github.com/davehornik/gtaVI-mods/releases/tag/radio-haptics-v1.0.0)** · [Read more and settings](radio-haptics) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=radio-haptics.yml)
 
+<img src="images/road.png" width="100%" alt="">
+
 ### [G-Force Camera](gforce-camera)
 
 <a href="gforce-camera"><img src="gforce-camera/images/cover.jpg" width="560" alt="G-Force Camera"></a>
@@ -25,6 +29,8 @@ Feel the car radio. The bass of whatever is playing goes into the haptics of you
 Feel the weight of the car. The camera is thrown forward when you brake, pressed back when you accelerate and pushed to the outside of a corner.
 
 **[Download 1.0.0](https://github.com/davehornik/gtaVI-mods/releases/tag/gforce-camera-v1.0.0)** · [Read more and settings](gforce-camera) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=gforce-camera.yml)
+
+<img src="images/road.png" width="100%" alt="">
 
 ## Install
 
