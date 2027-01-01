@@ -78,7 +78,7 @@ Open an [issue](https://github.com/davehornik/gtaVI-mods/issues/new/choose) and 
 
 ## Where to find me
 
-I'm madPsyko on [LibertyCity](https://libertycity.net/user/madPsyko/).
+I'm madPsyko on [LibertyCity](https://libertycity.net/user/madPsyko/) and [6mods](https://gta6-mods.fr/en/profile/madpsyko/).
 
 ## Licence
 
