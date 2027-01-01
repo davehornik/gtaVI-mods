@@ -81,6 +81,14 @@ static LONG CALLBACK crash(EXCEPTION_POINTERS *e)
     uint64_t *sp = (uint64_t *)e->ContextRecord->Rsp; for (int i = 0; i < 60; i++) { h = NULL; if (sp[i] > 0x10000 && GetModuleHandleExA(6, (void *)sp[i], &h) && h) { GetModuleFileNameA(h, n, MAX_PATH); printf("  %s+0x%llx\n", strrchr(n, '\\') + 1, sp[i] - (uint64_t)h); } }
     ExitProcess(3);
 }
+// "vicehook": the plugin is run by ViceHook instead of VISE
+static int vh; static int *vh_wrong; static HMODULE (*vh_owner)(void);
+static HMODULE menu_dll(vise_host_api_v1 *host)
+{
+    vh = strstr(GetCommandLineA(), "vicehook") != NULL; if (!vh) return LoadLibraryA("vise-menu.asi");
+    HMODULE m = LoadLibraryA("ViceHook.dll"); *(void **)GetProcAddress(m, "sink") = (void *)host->log; host->log = (void *)GetProcAddress(m, "host_log");
+    vh_wrong = (int *)GetProcAddress(m, "wrong"); vh_owner = (void *)GetProcAddress(m, "page_owner"); return m;
+}
 int main(void)
 {
     AddVectoredExceptionHandler(1, crash);
@@ -101,7 +109,7 @@ int main(void)
 
     G[CALL + 6] ^= 1; OK(load() == VISE_OK); SwitchToFiber(fib); OK(sdone && strstr(logs, "not as expected")); G[CALL + 6] ^= 1; OK(!memcmp(site0, G + CALL - 13, 32)); unload(); logs[0] = 0;   // another build's code
 
-    HMODULE menu = LoadLibraryA("vise-menu.asi"); R = (Row *)GetProcAddress(menu, "rows"); int *live = (int *)GetProcAddress(menu, "live"), *pages = (int *)GetProcAddress(menu, "pages");
+    HMODULE menu = menu_dll(&host); R = (Row *)GetProcAddress(menu, "rows"); int *live = (int *)GetProcAddress(menu, "live"), *pages = (int *)GetProcAddress(menu, "pages");
     OK(load() == VISE_OK); drive(0, 0, 0.3); OK(strstr(logs, "camera ready\n") && memcmp(site0, G + CALL - 13, 32) && memcmp(hair0, G + HAIRL, 16)); OK(dx == 0 && dy == 0);
     in_car = first = 1; vel[1] = 40; drive(0, 0, 0.5); OK(dx == 0 && dy == 0);
     drive(0, -10, 1.2); printf("     first person, braking: %+.3f, biggest step %.4f\n", dy, maxstep); OK(dy > 0.15f && dy < 0.181f && fabsf(dx) < 0.003f && maxstep < 0.02f);
@@ -114,6 +122,7 @@ int main(void)
     cls = 16; car[0] = 9; vel[1] = 40; drive(0, 0, 0.3); drive(0, -10, 0.8); OK(dy == 0); cls = 1; car[0] = 7; OK(strstr(logs, "third person in") && strstr(logs, "first person in")); OK(strstr(logs, "you are aiming") && strstr(logs, "not the one shown"));
     frame[0] = 3; vel[1] = 40; drive(0, 0, 0.3); drive(0, -10, 0.8); OK(dy == 0); frame[0] = 1; frame[13] = 20;                  // not a camera: hands off
     // the menu
+    if (vh) { OK(strstr(logs, "settings are in ViceMenu, Plugins")); OK(vh_owner() == m); }
     OK(*pages == 1 && *live == 8 + 3 + 2 && row("Braking")->v == 18 && !strcmp(row("Now")->text, "third person"));
     act("Strong"); drive(0, 0, 0.3); OK(row("Braking")->v == 32 && row("Smoothness")->v == 80); press("In Third", 0); drive(0, 0, 1.6);
     OK(GetPrivateProfileIntA("GForceCamera", "brake_cm", 0, ini) == 32 && GetPrivateProfileIntA("GForceCamera", "third_person", 9, ini) == 0);
@@ -127,6 +136,7 @@ int main(void)
     OK(load() == VISE_OK); vel[1] = 40; drive(0, 0, 0.4); other_calls = 0; drive(0, -10, 1); OK(other_calls > 20 && dy > 0.12f && strstr(logs, "after another mod"));
     memcpy(&d, G + CALL + 1, 4); uint8_t *stub = G + CALL + 5 + d; uint8_t *late = G + 0x3000; memcpy(late, j, 6); memcpy(late + 6, &stub, 8); d = 0x3000 - (CALL + 5); memcpy(G + CALL + 1, &d, 4);
     drive(0, -10, 0.3); OK(dy > 0.12f); unload(); picture(); OK(dy == 0 && calls == 1); int32_t e; memcpy(&e, G + CALL + 1, 4); OK(e == d);
+    if (vh) OK(!*vh_wrong);
     OK(whole); OK(args_ok); OK(hair_ok);
     printf("---log\n%s---\n%d failed\n", logs, bad); return bad != 0;
 }

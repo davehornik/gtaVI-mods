@@ -1,0 +1,14 @@
+{
+  "schema": "vise.mod_package.v1",
+  "author": "davehornik",
+  "target_build": "1.0.2.1",
+  "id": "swap-x-and-o",
+  "name": "SwapXO",
+  "version": "1.0.0",
+  "type": "plugin",
+  "vise_abi": "1.11",
+  "description": "O confirms and X cancels in menus, as on the older Japanese PlayStations.",
+  "files": [
+    "plugins/SwapXO.asi"
+  ]
+}

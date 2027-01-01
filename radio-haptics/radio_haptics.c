@@ -20,9 +20,11 @@
 #include <stdlib.h>
 #include "vise.h"
 #include "vise_menu_ext.h"
+#include "vicehook.h"
 #include "dsp.h"
+#include "mods_page.h"
 
-#define VERSION "1.0.1"
+#define VERSION "1.2.0"
 #define GAME_STAMP 0x6AF783D4u
 #define GAME_SIZE 0x0B06D000u
 #define RVA_CONTEXT 0x4e596ffull      // mov rcx,rsi; call step; cmp byte [rsi+806h],1
@@ -49,6 +51,7 @@ static fn_step g_step;
 static uint8_t *g_stub;                       // jmp [rip+2]; the address it goes to is at +8
 static volatile LONG g_inside, g_on, g_stop, g_whole;
 static HANDLE g_thread;
+static vise_handle_t g_script;
 static wchar_t g_ini[MAX_PATH];
 
 // Settings: written by the worker, taken by the mixer thread when the number has changed.
@@ -63,7 +66,7 @@ static uint32_t g_have_tick;
 static DWORD g_mixer;
 
 // For the log.
-static volatile LONG g_n_radio, g_n_mixed, g_n_woken, g_n_thread, g_peak;   // g_peak: in 1/10000
+static volatile LONG g_n_radio, g_n_mixed, g_n_woken, g_n_thread, g_peak, g_heard;   // g_peak, g_heard (the channel as it comes): in 1/10000
 
 static void say(const char *fmt, ...)
 {
@@ -136,10 +139,15 @@ static void radio_block(uintptr_t man, uintptr_t radio)
         return;
     dsp_block(&g_dsp, &g_set[g_set_at & 1], l, g_block, g_on);
     g_n_radio++;
-    float p = 0;
-    for (int i = 0; i < FRAME; i++)
+    float p = 0, in = 0;
+    for (int i = 0; i < FRAME; i++) {
         if (fabsf(g_block[i]) > p)
             p = fabsf(g_block[i]);
+        if (fabsf(l[i]) > in && fabsf(l[i]) < 8)
+            in = fabsf(l[i]);
+    }
+    if ((LONG)(in * 10000) > g_heard)
+        g_heard = (LONG)(in * 10000);
     if ((LONG)(p * 10000) > g_peak)
         g_peak = (LONG)(p * 10000);
     g_have = p > 0.0005f;
@@ -311,6 +319,7 @@ static const struct { const wchar_t *key; int def, lo, hi, step; const char *lab
     { L"duck", 80, 0, 100, 10, "Step Back For The Game (%)", "How much the music steps back while the game itself shakes the pad." },
 };
 static volatile LONG g_val[N_SET];
+static volatile LONG g_show;                // changed on the other page
 static volatile LONG g_dirty, g_reset;      // changed in the menu, not applied yet; put all back
 static FILETIME g_seen;
 
@@ -405,6 +414,8 @@ static HMODULE hold_menu(void)
     DWORD bytes = 0;
     HMODULE best = NULL;
     long best_n = -1;
+    HMODULE vh = vicehook(g_host);
+    if (vh) return vh;
     if (!EnumProcessModules(GetCurrentProcess(), all, sizeof all, &bytes))
         return NULL;
     for (DWORD i = 0; i < bytes / sizeof *all && i < 2048; i++) {
@@ -430,9 +441,7 @@ static void menu_show(void)
 
 static void menu_in(HMODULE m)
 {
-    typedef const vise_menu_ext_v1 *(VISE_CALL * get_fn)(void);
-    get_fn get = (get_fn)(void *)GetProcAddress(m, "vise_menu_get_ext_v1");
-    const vise_menu_ext_v1 *e = get ? get() : NULL;
+    const vise_menu_ext_v1 *e = menu_table(m);
     g_menu = m;                                  // asked once, also when it is too old
     g_ext = NULL;
     if (!e || e->abi_major != VISE_MENU_EXT_ABI_MAJOR || e->size < offsetof(vise_menu_ext_v1, run_row)) {
@@ -440,7 +449,7 @@ static void menu_in(HMODULE m)
         return;
     }
     if (e->register_submenu(PAGE, "Radio Haptics", "Feel the car radio in the DualSense.", &g_page) != VISE_OK) {
-        say("the page in VISE's menu was refused: settings in RadioHaptics.ini only");
+        say("the page in %s was refused: settings in RadioHaptics.ini only", MENU_NAME);
         return;
     }
     int ok = 1;
@@ -454,7 +463,7 @@ static void menu_in(HMODULE m)
     ok &= e->register_action(PAGE, "Reset Defaults", "Put all of these back to normal.", on_reset, NULL, &g_more[0]) == VISE_OK;
     ok &= e->register_info(PAGE, "Car radio", "off", &g_more[1]) == VISE_OK;
     g_ext = e;
-    say(ok ? "settings are in VISE's menu, Extensions & Custom Menus" : "some rows in VISE's menu were refused");
+    say(ok ? "settings are in %s" : "some rows were refused by %s", MENU_NAME);
 }
 
 static void menu_out(void)
@@ -474,18 +483,35 @@ static void menu_out(void)
 }
 
 // In a vehicle with its radio on? Read as the game keeps it.
+static const char *g_why = "";                // not: for the log
 static int radio_plays(void)
 {
     uintptr_t r = 0, vt = 0, vehicle = 0;
     uint8_t on = 0;
-    return peek(g_game + RVA_RADIO, &r, 8) && r && peek(r, &vt, 8) && vt == g_game + RVA_RADIO_VT &&
-           peek(r + 0xF90, &vehicle, 8) && vehicle && peek(r + 0x1000, &on, 1) && on == 1;
+    if (!peek(g_game + RVA_RADIO, &r, 8) || !r || !peek(r, &vt, 8) || vt != g_game + RVA_RADIO_VT)
+        g_why = "the game's radio was not found";
+    else if (!peek(r + 0xF90, &vehicle, 8) || !vehicle)
+        g_why = "the game's radio is in no vehicle";
+    else if (!peek(r + 0x1000, &on, 1) || on != 1)
+        g_why = on ? "the game's radio is in an unknown state" : "the game's radio says it is off";
+    else
+        return 1;
+    return 0;
+}
+
+// The updates are told from the game's script thread; nothing else is done there.
+static void VISE_CALL script(void *unused)
+{
+    (void)unused;
+    while (!g_stop && g_host->script_wait(g_host->ctx, 0) == VISE_OK && !g_stop)
+        mods_page_script();
 }
 
 static DWORD WINAPI worker(LPVOID unused)
 {
     (void)unused;
-    LONG was = 0, told = -1;
+    LONG was = 0, told = -1, loudest = 0;
+    int lost = 0, lines = 0;                     // seconds of sound without a radio, for the log
     int unsaved = 0;                             // tenths of a second since the last change in the menu
     for (int n = 0; !g_stop; n++) {
         int fresh = 0;
@@ -495,6 +521,7 @@ static DWORD WINAPI worker(LPVOID unused)
             g_dirty = 1;
             fresh = 1;
         }
+        fresh |= InterlockedExchange(&g_show, 0) != 0;
         if (InterlockedExchange(&g_dirty, 0)) {
             apply();                             // felt at once, saved when the player is done
             unsaved = 1;
@@ -508,6 +535,13 @@ static DWORD WINAPI worker(LPVOID unused)
         if (on != was)
             say(on ? "the car radio is on" : "the car radio is off");
         g_on = was = on;
+        if (n % 10 == 9) {
+            LONG h = InterlockedExchange(&g_heard, 0);
+            loudest = h > loudest ? h : loudest;
+            lost = h > 50 && !on && g_val[ENABLED] ? lost + 1 : 0;
+            if (lost == 5 && lines < 5)
+                lines++, say("something plays in the game's radio channel (%.3f), but nothing is felt: %s", h / 10000.0, g_why);
+        }
         if (n % 10 == 5 || fresh) {
             HMODULE m = hold_menu();
             if (m != g_menu) {
@@ -519,17 +553,21 @@ static DWORD WINAPI worker(LPVOID unused)
             }
             if (g_ext && fresh)
                 menu_show();
-            if (g_ext && told != on)
-                g_ext->set_info_text(g_more[1], on ? "playing in your hands" : g_val[ENABLED] ? "off" : "turned off here");
-            told = on;
+            LONG now = on ? 1 : g_val[ENABLED] ? 0 : 2;
+            if (g_ext && told != now)
+                g_ext->set_info_text(g_more[1], now == 1 ? "playing in your hands" : now == 0 ? "off" : "turned off here");
+            told = now;
             if (m)
                 FreeLibrary(m);
         }
         if (n % 600 == 599 && g_n_radio) {   // a line a minute while the radio plays
-            say("radio blocks %ld, added to the game's haptics %ld, sent on their own %ld, strongest %.2f%s",
+            say("radio blocks %ld, added to the game's haptics %ld, sent on their own %ld, strongest %.2f, heard %.3f%s",
                 InterlockedExchange(&g_n_radio, 0), InterlockedExchange(&g_n_mixed, 0), InterlockedExchange(&g_n_woken, 0),
-                InterlockedExchange(&g_peak, 0) / 10000.0, g_n_thread ? " (more than one mixer thread!)" : "");
+                InterlockedExchange(&g_peak, 0) / 10000.0, loudest / 10000.0, g_n_thread ? " (more than one mixer thread!)" : "");
+            loudest = 0;
         }
+        if (n % 3 == 0)
+            mods_page_tick();
         Sleep(100);
     }
     menu_out();                                  // no more changes from there
@@ -538,10 +576,26 @@ static DWORD WINAPI worker(LPVOID unused)
     return 0;
 }
 
+// ---- the tab in the pause menu -----------------------------------------------------------------------
+static void tab_row(int i, mp_row *r)
+{
+    *r = (mp_row){ i == ENABLED ? MP_TOGGLE : MP_SLIDER, SET[i].label, SET[i].help, i == ENABLED ? "General" : i == STRENGTH ? "Feel" : i == LOW ? "Sound" : i == DUCK ? "Game" : NULL,
+                   NULL, SET[i].lo, SET[i].hi, SET[i].step, SET[i].def };
+}
+static int tab_get(int i) { return g_val[i]; }
+static void tab_set(int i, int v)
+{
+    g_val[i] = v < SET[i].lo ? SET[i].lo : v > SET[i].hi ? SET[i].hi : v;
+    InterlockedExchange(&g_show, 1);
+    InterlockedExchange(&g_dirty, 1);
+}
+static const mp_mod TAB = { .size = sizeof TAB, .version = MP_VERSION, .title = "Radio", .order = 30, .rows = N_SET, .row = tab_row, .get = tab_get, .set = tab_set,
+                            .name = "Radio Haptics", .key = "radio-haptics", .ver = VERSION, .ini = g_ini };
+
 // ---- VISE ------------------------------------------------------------------------------------------
 VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
 {
-    // only `log` is used, there since the first version
+    // the haptics need only `log`, there since the first version; mods_page_join looks for the rest
     if (!host || !info || host->abi_major != VISE_ABI_MAJOR || !host->log)
         return VISE_ERR_ABI_MISMATCH;
     if (InterlockedExchange(&g_whole, 1))
@@ -557,6 +611,9 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     _snwprintf(g_ini, MAX_PATH, L"%ls\\RadioHaptics.ini", exe);
     read_settings(1);
     if (hook_in()) {
+        mods_page_join(host, &TAB);
+        if (g_mp.s && host->register_script(host->ctx, script, NULL, &g_script) != VISE_OK)
+            memset(&g_script, 0, sizeof g_script);
         g_thread = CreateThread(NULL, 0, worker, NULL, 0, NULL);
         say(VERSION " ready");
     }
@@ -567,13 +624,15 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
 
 VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1 *host)
 {
-    (void)host;
     g_stop = 1;
+    if (host && vise_handle_valid(g_script))
+        host->unregister_script(host->ctx, g_script);
     if (g_thread) {
         WaitForSingleObject(g_thread, 3000);
         CloseHandle(g_thread);
         g_thread = NULL;
     }
+    mods_page_leave();
     hook_out();
     say("stopped");
     g_host = NULL;

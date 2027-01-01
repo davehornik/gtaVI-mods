@@ -17,15 +17,15 @@ Feel the weight of the car. The camera is thrown forward when you brake, pressed
 
 ## Settings
 
-In the VISE menu, under Extensions & Custom Menus -> G-Force Camera:
+In the game: Esc -> VISE Plugins -> madPsyko's Mods, the tab **G-Force**. The page needs a recent VISE, I use 1.2.6. The same settings are in the VISE menu, under Extensions & Custom Menus -> G-Force Camera.
 
 - **Braking, Acceleration, Corners**: how far the camera moves at most, each in centimetres.
 - **Smoothness**: lower is quicker, higher is slower and softer.
 - **In First Person, In Third Person**: turn it on or off for each view.
 - **Third Person Strength**: the camera is farther away there, so it moves twice as much by default.
-- **Presets**: Gentle, Realistic (the default) and Strong.
+- **Feel**: Gentle, Realistic (the default) or Strong. It sets braking, acceleration, corners and smoothness at once. In the VISE menu these are the three presets.
 
-The same settings are in `bin/plugins/GForceCamera.ini`. The file is made on the first start, and changes are read while the game runs.
+All of it is also in `bin/plugins/GForceCamera.ini`. The file is made on the first start, and changes are read while the game runs.
 
 ## Good to know
 
@@ -33,11 +33,33 @@ The same settings are in `bin/plugins/GForceCamera.ini`. The file is made on the
 - It lets go while you aim, in cinematic cameras, and in planes and helicopters.
 - In third person the camera can reach into a wall for a moment when you are right in front of one.
 - It only does something in game build 1.0.2.1. In any other build it leaves the game alone.
-- Since 1.0.1 it should also find the game on Tequila. I test only on larp-more-better, so please report how it goes.
+
+## Compatibility
+
+Made and tested on larp-more-better with VISE 1.2.6 and game build 1.0.2.1. A player reported that it works on Tequila too. I don't have that or other launchers, such as VODKA, here to test.
+
+If something goes wrong, please open an [issue](https://github.com/davehornik/gtaVI-mods/issues/new/choose) and write:
+
+- your launcher and its version, and the version of VISE
+- what you did, what happened and what should have happened
+- the lines with `GForceCamera` from `vise.log` (on larp-more-better it is in `bin`). Look for your user name in them and remove it.
+
+## New versions
+
+Once per start of the game the mod asks GitHub for [one small file](https://github.com/davehornik/gtaVI-mods/blob/main/versions.json) with the newest versions of my mods. If there is a newer one, you get one message on the phone in the game. Nothing is downloaded or installed, and the mod sends nothing about you or your game. As with every web page, GitHub sees your IP address.
+
+To turn it off, switch off **Update notifications** in the tab Updates. To turn it off before the first start, make the file `madPsykoMods.ini` next to the mod with these two lines:
+
+```ini
+[Updates]
+notify=0
+```
+
+If you have more of my mods, only one of them asks, and the setting is shared.
 
 ## Uninstall
 
-Delete `GForceCamera.asi` and `GForceCamera.ini` from `bin/plugins`.
+Delete `GForceCamera.asi` and `GForceCamera.ini` from `bin/plugins`, and `madPsykoMods.ini` if you have no other mod of mine.
 
 ## Credits
 

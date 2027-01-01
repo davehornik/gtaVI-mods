@@ -1,0 +1,9 @@
+#!/bin/sh
+# Builds the plugin and the test with Zig 0.17.1 (path to zig.exe in ZIG).
+cd "$(dirname "$0")"; mkdir -p build
+CC="cc -target x86_64-windows-gnu -O2"
+"$ZIG" $CC -shared -s -Wall -Wextra -Wno-c23-extensions -o build/SwapXO.asi swap_xo.c -lkernel32 -lpsapi &
+"$ZIG" $CC -w -o build/test_plugin.exe test/test_plugin.c -lkernel32 &
+"$ZIG" $CC -w -shared -o build/vise-menu.asi test/mock_menu.c -lkernel32 &
+"$ZIG" $CC -w -shared -o build/ViceHook.dll test/mock_vicehook.c -lkernel32 &
+wait

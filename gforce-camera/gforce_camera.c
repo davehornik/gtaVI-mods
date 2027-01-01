@@ -17,9 +17,11 @@
 #include <stdlib.h>
 #include "vise.h"
 #include "vise_menu_ext.h"
+#include "vicehook.h"
 #include "motion.h"
+#include "mods_page.h"
 
-#define VERSION "1.0.1"
+#define VERSION "1.2.0"
 #define GAME_STAMP 0x6AF783D4u
 #define GAME_SIZE 0x0B06D000u
 #define RVA_CALL 0x04A24896ull
@@ -414,11 +416,15 @@ static void VISE_CALL script(void *unused)
     DWORD told = 0;
     int ok = hook_in();
     g_tried = 1;
-    if (!ok)                                       // here and not at the start: mods that want the call unchanged were first
+    if (!ok) {                                     // here and not at the start: mods that want the call unchanged were first
+        while (g_mp.s && !g_stop && g_host->script_wait(g_host->ctx, 0) == VISE_OK && !g_stop)
+            mods_page_script();                    // an update may be what it needs
         return;
+    }
     while (!g_stop) {
         if (g_host->script_wait(g_host->ctx, 0) != VISE_OK || g_stop)
             break;
+        mods_page_script();
         float dt = seconds(&last), speed;
         Pull p = look(dt, &speed);
         // A question may go unanswered for a moment; that is not getting out of the car.
@@ -487,6 +493,7 @@ static const struct { const char *label, *help; int v[4]; } PRE[N_PRE] = {
     { "Preset: Strong", "32 / 22 / 16 cm, quicker.", { 32, 22, 16, 80 } },
 };
 static volatile LONG g_val[N_SET];
+static volatile LONG g_show;                   // changed on the other page
 static volatile LONG g_dirty, g_reset, g_preset;   // changed in the menu, not applied yet; put all back; 1 + which
 static FILETIME g_seen;
 
@@ -585,6 +592,8 @@ static HMODULE hold_menu(void)
     DWORD bytes = 0;
     HMODULE best = NULL;
     long best_n = -1;
+    HMODULE vh = vicehook(g_host);
+    if (vh) return vh;
     if (!EnumProcessModules(GetCurrentProcess(), all, sizeof all, &bytes))
         return NULL;
     for (DWORD i = 0; i < bytes / sizeof *all && i < 2048; i++) {
@@ -613,9 +622,7 @@ static void menu_show(void)
 
 static void menu_in(HMODULE m)
 {
-    typedef const vise_menu_ext_v1 *(VISE_CALL * get_fn)(void);
-    get_fn get = (get_fn)(void *)GetProcAddress(m, "vise_menu_get_ext_v1");
-    const vise_menu_ext_v1 *e = get ? get() : NULL;
+    const vise_menu_ext_v1 *e = menu_table(m);
     g_menu = m;                                  // asked once, also when it is too old
     g_ext = NULL;
     if (!e || e->abi_major != VISE_MENU_EXT_ABI_MAJOR || e->size < offsetof(vise_menu_ext_v1, run_row)) {
@@ -623,7 +630,7 @@ static void menu_in(HMODULE m)
         return;
     }
     if (e->register_submenu(PAGE, "G-Force Camera", "The camera gives way when you brake, speed up and turn.", &g_page) != VISE_OK) {
-        say("the page in VISE's menu was refused: settings in GForceCamera.ini only");
+        say("the page in %s was refused: settings in GForceCamera.ini only", MENU_NAME);
         return;
     }
     int ok = 1;
@@ -639,7 +646,7 @@ static void menu_in(HMODULE m)
     ok &= e->register_action(PAGE, "Reset Defaults", "Put all of these back to normal.", on_reset, NULL, &g_more[0]) == VISE_OK;
     ok &= e->register_info(PAGE, "Now", "not in a vehicle", &g_more[1]) == VISE_OK;
     g_ext = e;
-    say(ok ? "settings are in VISE's menu, Extensions & Custom Menus" : "some rows in VISE's menu were refused");
+    say(ok ? "settings are in %s" : "some rows were refused by %s", MENU_NAME);
 }
 
 static void menu_out(void)
@@ -678,6 +685,7 @@ static DWORD WINAPI worker(LPVOID unused)
             g_dirty = 1;
             fresh = 1;
         }
+        fresh |= InterlockedExchange(&g_show, 0) != 0;
         if (InterlockedExchange(&g_dirty, 0)) {
             apply();                             // felt at once, saved when the player is done
             unsaved = 1;
@@ -706,6 +714,8 @@ static DWORD WINAPI worker(LPVOID unused)
             if (m)
                 FreeLibrary(m);
         }
+        if (n % 3 == 0)
+            mods_page_tick();
         Sleep(100);
     }
     menu_out();                                  // no more changes from there
@@ -713,6 +723,47 @@ static DWORD WINAPI worker(LPVOID unused)
         save_settings();
     return 0;
 }
+
+// ---- the tab in the pause menu -----------------------------------------------------------------------
+// The switch, which of the presets the numbers are, then the rest of SET.
+static const char *const FEEL[N_PRE + 1] = { "Custom", "Gentle", "Realistic", "Strong" };
+static void tab_row(int i, mp_row *r)
+{
+    if (i == 1) {
+        *r = (mp_row){ MP_CHOICE, "Feel", "Sets the four sliders below. Custom: they are your own.", NULL, FEEL, 0, N_PRE, 1, 2 };
+        return;
+    }
+    i -= i > 1;
+    *r = (mp_row){ IS_TOGGLE(i) ? MP_TOGGLE : MP_SLIDER, SET[i].label, SET[i].help, i == ENABLED ? "General" : i == BRAKE ? "Movement" : i == FIRST ? "Views" : NULL,
+                   NULL, SET[i].lo, SET[i].hi, SET[i].step, SET[i].def };
+}
+static int tab_get(int i)
+{
+    if (i != 1)
+        return g_val[i - (i > 1)];
+    for (int p = 0; p < N_PRE; p++) {
+        int same = 1;
+        for (int k = 0; k < 4; k++)
+            same &= g_val[BRAKE + k] == PRE[p].v[k];
+        if (same)
+            return p + 1;
+    }
+    return 0;
+}
+static void tab_set(int i, int v)
+{
+    if (i == 1) {
+        for (int k = 0; k < 4 && v > 0 && v <= N_PRE; k++)
+            g_val[BRAKE + k] = PRE[v - 1].v[k];
+    } else {
+        i -= i > 1;
+        g_val[i] = v < SET[i].lo ? SET[i].lo : v > SET[i].hi ? SET[i].hi : v;
+    }
+    InterlockedExchange(&g_show, 1);
+    InterlockedExchange(&g_dirty, 1);
+}
+static const mp_mod TAB = { .size = sizeof TAB, .version = MP_VERSION, .title = "G-Force", .order = 20, .rows = N_SET + 1, .row = tab_row, .get = tab_get, .set = tab_set,
+                            .name = "G-Force Camera", .key = "gforce-camera", .ver = VERSION, .ini = g_ini };
 
 // ---- VISE ------------------------------------------------------------------------------------------
 VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
@@ -737,6 +788,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     else if (host->register_script(host->ctx, script, NULL, &g_script) != VISE_OK)
         say("VISE did not take the script: nothing is done");
     else {
+        mods_page_join(host, &TAB);
         g_thread = CreateThread(NULL, 0, worker, NULL, 0, NULL);
         say(VERSION " loaded");
     }
@@ -755,6 +807,7 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1 *host)
         CloseHandle(g_thread);
         g_thread = NULL;
     }
+    mods_page_leave();
     hook_out();
     say("stopped");
     g_host = NULL;

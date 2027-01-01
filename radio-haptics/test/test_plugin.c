@@ -59,6 +59,7 @@ int main(int argc, char **argv)
     OK(init(&host, &info) == VISE_OK && strstr(logs, "ready")); OK(memcmp(before, G + 0x4e596ff, 21) != 0);
     OK(GetFileAttributesA(ini) != INVALID_FILE_ATTRIBUTES);
     Sleep(250); ticks(call, 0, 600, 0, 0, &r); printf("     on foot: peak %.4f\n", r.peak); OK(r.calls_ok && r.peak == 0);
+    for (int i = 0; i < 70; i++) { ticks(call, i * 20, 20, 0, 0, &r); Sleep(100); } OK(strstr(logs, "nothing is felt: the game's radio is in no vehicle"));   // sound, but no radio: the log says why
     *(void **)(radio_obj + 0xF90) = man; radio_obj[0x1000] = 1; Sleep(250);
     ticks(call, 0, 400, 0, 0, &r); ticks(call, 400, 2000, 0, 0, &r); ticks(call, 400, 2000, 0, 0, &r); printf("     in the car, channel asleep: peak %.3f rms %.3f\n", r.peak, r.rms); float full = r.rms; OK(r.calls_ok && r.peak > 0.12f && r.peak < 0.6f);
     ticks(call, 400, 2000, 1, 0, &r); printf("     channel awake, game quiet:  peak %.3f rms %.3f\n", r.peak, r.rms); OK(r.calls_ok && fabsf(r.rms - full) < 0.02f * full);

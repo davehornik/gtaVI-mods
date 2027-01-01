@@ -1,0 +1,14 @@
+{
+  "schema": "vise.mod_package.v1",
+  "author": "davehornik",
+  "target_build": "1.0.2.1",
+  "id": "custom-crosshair",
+  "name": "CustomCrosshair",
+  "version": "1.0.0",
+  "type": "plugin",
+  "vise_abi": "1.11",
+  "description": "Your own crosshair instead of the game's, shown exactly when the game would show its own.",
+  "files": [
+    "plugins/CustomCrosshair.asi"
+  ]
+}
