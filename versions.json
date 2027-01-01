@@ -1,6 +1,8 @@
 {
   "afk-screen": "1.0.2",
+  "custom-crosshair": "1.0.0",
   "getaway-report": "1.0.0",
-  "gforce-camera": "1.0.1",
-  "radio-haptics": "1.0.1"
+  "gforce-camera": "1.2.0",
+  "radio-haptics": "1.2.0",
+  "swap-x-and-o": "1.0.0"
 }
