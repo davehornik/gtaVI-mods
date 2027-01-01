@@ -24,7 +24,7 @@
 #include "dsp.h"
 #include "mods_page.h"
 
-#define VERSION "1.2.0"
+#define VERSION "1.3.0"
 #define GAME_STAMP 0x6AF783D4u
 #define GAME_SIZE 0x0B06D000u
 #define RVA_CONTEXT 0x4e596ffull      // mov rcx,rsi; call step; cmp byte [rsi+806h],1
@@ -306,16 +306,19 @@ static const char DEFAULT_INI[] =
     "; pasmo v Hz / the band in Hz\r\n"
     "low_hz = 30\r\n"
     "high_hz = 110\r\n"
+    "; hlubsi tony hrat na teto frekvenci / deeper notes are felt at this frequency: 30 - 100 Hz, 0 = vypnuto / off\r\n"
+    "floor_hz = 0\r\n"
     "; ustoupit, kdyz hra vibruje sama / step back while the game itself shakes the pad: 0 - 100\r\n"
     "duck = 80\r\n";
 
-enum { ENABLED, STRENGTH, PUNCH, LOW, HIGH, DUCK, N_SET };
+enum { ENABLED, STRENGTH, PUNCH, LOW, HIGH, FLOOR, DUCK, N_SET };
 static const struct { const wchar_t *key; int def, lo, hi, step; const char *label, *help; } SET[N_SET] = {
     { L"enabled", 1, 0, 1, 1, "Radio Haptics", "Feel the bass of the car radio in the DualSense. Saved to RadioHaptics.ini." },
     { L"strength", 100, 0, 200, 10, "Strength (%)", "How strong the music is in your hands." },
     { L"punch", 100, 0, 200, 10, "Punch (%)", "0: all of the bass evenly. 200: only the hits." },
     { L"low_hz", 30, 10, 200, 5, "From (Hz)", "Sound below this is left out." },
     { L"high_hz", 110, 40, 400, 10, "To (Hz)", "Sound above this is left out. Higher: more than the bass is felt." },
+    { L"floor_hz", 0, 0, 100, 5, "Lift Deep Bass To (Hz)", "0: off. The pad is weak at the deepest notes: they are felt at this frequency instead, 30 at the least. Try 50 to 60." },
     { L"duck", 80, 0, 100, 10, "Step Back For The Game (%)", "How much the music steps back while the game itself shakes the pad." },
 };
 static volatile LONG g_val[N_SET];
@@ -330,6 +333,7 @@ static void apply(void)
     s.punch = g_val[PUNCH] / 100.0f;
     s.low = (float)g_val[LOW];
     s.high = (float)(g_val[HIGH] < g_val[LOW] + 20 ? g_val[LOW] + 20 : g_val[HIGH]);
+    s.floor = g_val[FLOOR] ? (float)(g_val[FLOOR] < 30 ? 30 : g_val[FLOOR]) : 0;
     s.duck = g_val[DUCK] / 100.0f;
     LONG at = g_set_at + 1;
     g_set[at & 1] = s;
@@ -338,8 +342,8 @@ static void apply(void)
 
 static void tell_settings(void)
 {
-    say("%s, strength %ld%%, punch %ld%%, %ld-%ld Hz, step back %ld%%", g_val[ENABLED] ? "on" : "off", g_val[STRENGTH],
-        g_val[PUNCH], g_val[LOW], g_val[HIGH], g_val[DUCK]);
+    say("%s, strength %ld%%, punch %ld%%, %ld-%ld Hz, deep bass to %ld Hz, step back %ld%%", g_val[ENABLED] ? "on" : "off", g_val[STRENGTH],
+        g_val[PUNCH], g_val[LOW], g_val[HIGH], g_val[FLOOR] && g_val[FLOOR] < 30 ? 30 : g_val[FLOOR], g_val[DUCK]);
 }
 
 static int stamp(FILETIME *t)

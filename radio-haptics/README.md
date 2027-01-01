@@ -23,6 +23,7 @@ In the game: Esc -> VISE Plugins -> madPsyko's Mods, the tab **Radio**. The page
 - **Strength**: how strong the music is in your hands.
 - **Punch**: 0 is all of the bass evenly, 200 only the hits.
 - **From, To**: the band of sound you feel, in Hz. A higher To gives you more than the bass.
+- **Lift Deep Bass To**: the pad is weak at the deepest notes. With this they are felt at the frequency you choose, as strong as they are in the song. 0 is off, 30 Hz is the lowest, try 50 to 60. It changes only the vibrations, not the sound.
 - **Step Back For The Game**: how much the music steps back while the game itself shakes the pad.
 
 All of it is also in `bin/plugins/RadioHaptics.ini`. The file is made on the first start, and changes are read while the game runs.
@@ -76,7 +77,7 @@ With [Zig](https://ziglang.org) 0.17.1 in Git Bash:
 cd radio-haptics
 ZIG=/path/to/zig.exe sh build.sh
 python make_test_sound.py                        # a plain beat for the test
-cd build && ./test_menu.exe && rm -f RadioHaptics.ini && ./test_plugin.exe ./RadioHaptics.asi ../test/radio.f32
+cd build && ./test_dsp.exe ../test/radio.f32 && ./test_menu.exe && rm -f RadioHaptics.ini && ./test_plugin.exe ./RadioHaptics.asi ../test/radio.f32
 cd ../.. && python pack.py radio-haptics         # makes radio-haptics/dist/RadioHaptics-<version>.zip
 ```
 

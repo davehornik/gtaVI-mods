@@ -18,7 +18,7 @@ Leave the controller alone for a while and a neon sign lights up with what you h
 
 Feel the car radio. The bass of whatever is playing goes into the haptics of your DualSense.
 
-**[Download 1.2.0](https://github.com/davehornik/gtaVI-mods/releases/tag/radio-haptics-v1.2.0)** · [Read more and settings](radio-haptics) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=radio-haptics.yml)
+**[Download 1.3.0](https://github.com/davehornik/gtaVI-mods/releases/tag/radio-haptics-v1.3.0)** · [Read more and settings](radio-haptics) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=radio-haptics.yml)
 
 <img src="images/road.png" width="100%" alt="">
 

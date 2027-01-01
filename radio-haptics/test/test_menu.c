@@ -28,7 +28,7 @@ int main(void)
     HMODULE m = LoadLibraryA("RadioHaptics.asi"); vise_plugin_entry_fn init = (void *)GetProcAddress(m, "vise_plugin_init"); vise_plugin_shutdown_fn down = (void *)GetProcAddress(m, "vise_plugin_shutdown");
     OK(init(&host, &info) == VISE_OK); Sleep(900); OK(strstr(logs, "ready") && !strstr(logs, "settings are in") == !vh);    // no menu yet: fine
     if (!vh) a = menu_dll(&host); R = (Row *)GetProcAddress(a, "rows"); int *pa = (int *)GetProcAddress(a, "pages"), *la = (int *)GetProcAddress(a, "live");
-    Sleep(1300); OK(*pa == 1 && *la == 8); OK(row("Strength")->v == 100 && row("Strength")->hi == 200 && row("Radio Haptics")->v == 1);
+    Sleep(1300); OK(*pa == 1 && *la == 9); OK(row("Strength")->v == 100 && row("Strength")->hi == 200 && row("Radio Haptics")->v == 1);
     press("Strength", 150); press("Strength", 160); press("Radio Haptics", 0); Sleep(200); OK(GetPrivateProfileIntA("RadioHaptics", "strength", 0, ini) == 100);   // saved a second later
     Sleep(1500); OK(GetPrivateProfileIntA("RadioHaptics", "strength", 0, ini) == 160 && GetPrivateProfileIntA("RadioHaptics", "enabled", 9, ini) == 0);
     FILE *f = fopen(ini, "rb"); static char t[2000]; fread(t, 1, 1999, f); fclose(f); OK(strstr(t, "; Zmeny se nactou") && strstr(t, "strength = 160"));
@@ -36,13 +36,13 @@ int main(void)
     ((vise_menu_action_fn)row("Reset")->fn)(row("Reset")->user); Sleep(300); OK(row("Strength")->v == 100 && row("Punch")->v == 100 && row("Radio Haptics")->v == 1); Sleep(1400); OK(GetPrivateProfileIntA("RadioHaptics", "punch", 0, ini) == 100);
     if (vh) {
         OK(strstr(logs, "settings are in ViceMenu, Plugins") && vh_owner() == m && !strcmp(row("Car radio")->text, "off"));
-        press("Radio Haptics", 0); Sleep(1300); OK(!strcmp(row("Car radio")->text, "turned off here") && *la == 8 && row("Strength")->v == 100 && row("Radio Haptics")->v == 0);   // the page was filled again
-        press("Strength", 120); Sleep(1500); OK(GetPrivateProfileIntA("RadioHaptics", "strength", 0, ini) == 120);
+        press("Radio Haptics", 0); Sleep(1300); OK(!strcmp(row("Car radio")->text, "turned off here") && *la == 9 && row("Strength")->v == 100 && row("Radio Haptics")->v == 0);   // the page was filled again
+        press("Strength", 120); press("Lift Deep", 25); Sleep(1300); OK(strstr(logs, "deep bass to 30 Hz")); press("Lift Deep", 60); Sleep(1500); OK(GetPrivateProfileIntA("RadioHaptics", "floor_hz", 0, ini) == 60); OK(GetPrivateProfileIntA("RadioHaptics", "strength", 0, ini) == 120);
         press("Step Back", 30); down(&host); OK(*pa == 0 && *la == 0 && !*vh_wrong); OK(GetPrivateProfileIntA("RadioHaptics", "duck", 0, ini) == 30);
         OK(memcmp(G + 0x4e596ff, ctx, sizeof ctx) == 0); FreeLibrary(m); OK(!GetModuleHandleA("RadioHaptics.asi")); FreeLibrary(a); OK(!GetModuleHandleA("ViceHook.dll"));
         printf("---log\n%s---\n%d failed\n", logs, bad); return bad != 0;
     }
-    HMODULE b = LoadLibraryA("vise-menu.3.99.asi"); R = (Row *)GetProcAddress(b, "rows"); int *pb = (int *)GetProcAddress(b, "pages"), *lb = (int *)GetProcAddress(b, "live"); Sleep(1300); OK(*pb == 1 && *lb == 8);   // the menu was reloaded
+    HMODULE b = LoadLibraryA("vise-menu.3.99.asi"); R = (Row *)GetProcAddress(b, "rows"); int *pb = (int *)GetProcAddress(b, "pages"), *lb = (int *)GetProcAddress(b, "live"); Sleep(1300); OK(*pb == 1 && *lb == 9);   // the menu was reloaded
     press("Step Back", 30); down(&host); OK(*pb == 0 && *lb == 0); OK(GetPrivateProfileIntA("RadioHaptics", "duck", 0, ini) == 30);   // a change just before the end is kept
     OK(memcmp(G + 0x4e596ff, ctx, sizeof ctx) == 0); FreeLibrary(m); OK(!GetModuleHandleA("RadioHaptics.asi"));
     FreeLibrary(b); OK(!GetModuleHandleA("vise-menu.3.99.asi"));   // nothing keeps the menu's module
