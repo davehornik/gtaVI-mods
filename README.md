@@ -76,6 +76,10 @@ Some of the mods ask GitHub once per start whether a new version is out, and tel
 
 Open an [issue](https://github.com/davehornik/gtaVI-mods/issues/new/choose) and pick the mod it is about.
 
+## Where to find me
+
+I'm madPsyko on [LibertyCity](https://libertycity.net/user/madPsyko/).
+
 ## Licence
 
 My code is MIT, see `LICENSE`. What comes from others is listed in the README of each mod, with the texts in its `licenses` folder.
