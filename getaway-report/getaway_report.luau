@@ -1,5 +1,5 @@
 --!strict
--- Getaway Report 1.0.0 for VISE (GTA VI 1.0.2.1)
+-- Getaway Report 1.0.1 for VISE (GTA VI 1.0.2.1)
 --
 -- When the police lose you, or get you, a card says how it went: how long, how many stars, and how you got away or what it cost.
 -- In between shots fired and cops killed, or without any the distance and the top speed. It only reads: the numbers are the game's
@@ -8,7 +8,7 @@
 
 local MenuBridge = require("menu_bridge")
 local Look = require("getaway_report_look")
-local VERSION = "1.0.0"
+local VERSION = "1.0.1"
 
 local SHORTEST = 10 -- seconds; a chase shorter than this is not worth a card
 local SETTLE = 3 -- seconds without stars before it is over; also gives the game time to write its statistics
@@ -17,7 +17,8 @@ local MAX_SPEED = 250.0 -- m/s; a jump faster than this is a teleport, not trave
 local STAY = { 5, 8, 12, 20 } -- seconds the card stays, to choose from
 
 -- ---- settings ----------------------------------------------------------------------------------
-local cfg = { enabled = true, metric = true, stay = 8 }
+local cfg = { enabled = true, metric = true, stay = 8, potato = vise.storage.get("potato") == true }
+Look.set_potato(cfg.potato)
 do
     local on, metric, stay = vise.storage.get("enabled"), vise.storage.get("metric"), vise.storage.get("stay")
     if type(metric) == "boolean" then
@@ -281,6 +282,11 @@ page:add_action("stay", stay_text(), "How long the card stays. Select: the next 
     cfg.stay = STAY[(table.find(STAY, cfg.stay) or 1) % #STAY + 1]
     vise.storage.set("stay", cfg.stay)
     page:set_label("stay", stay_text())
+end)
+page:add_toggle("potato", "Potato Mode", "No neon glow: less to draw, for slow computers.", cfg.potato, function(on: boolean)
+    cfg.potato = on
+    vise.storage.set("potato", on)
+    Look.set_potato(on)
 end)
 local function show_last()
     show_next = time + 2

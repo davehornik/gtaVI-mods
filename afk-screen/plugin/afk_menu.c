@@ -12,7 +12,7 @@
 #include "vise.h"
 #include "vise_menu_ext.h"
 
-#define VERSION "1.0.2"
+#define VERSION "1.0.3"
 #define PAGE "afk_screen"
 #define STEP 15                      // seconds
 #define N_TIMES 60                   // 0:15 to 15:00; the menu takes 64
@@ -24,6 +24,7 @@ static const struct { const char *key; int kind; const char *label, *help; } ROW
     { "cinematic", TOGGLE, "Start With Cinematic Camera", "Also comes up when the game's own idle camera does, if that is sooner." },
     { "preview", ACTION, "Show Now", "Then close the menu and let go of the controller." },
     { "metric", TOGGLE, "Kilometres", "Off: miles." },
+    { "potato", TOGGLE, "Potato Mode", "No neon glow: less to draw, for slow computers." },
     { "show_time", TOGGLE, "Show Time Played", "This session, without pauses and time away." },
     { "show_distance", TOGGLE, "Show Distance", "On foot and in vehicles, this session." },
     { "show_speed", TOGGLE, "Show Top Speed", "The fastest you went this session." },

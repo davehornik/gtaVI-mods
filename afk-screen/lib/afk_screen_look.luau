@@ -44,8 +44,8 @@ local LABEL: Colour = { 0.50, 0.90, 0.95 }
 local WHITE: Colour = { 1, 1, 1 }
 
 -- The glow has two parts. Close to the letters it is the same text many times over, almost clear, strewn
--- like a Gaussian blur: rings of copies would be seen as outlines. Further out it is a soft spot of light
--- (make_glow.py) set side by side along the words, closer together than can be told apart.
+-- like a Gaussian blur: rings of copies would be seen as outlines. Further out it is a soft bar of light
+-- (make_glow.py) along the words.
 local COPIES, NEAR, NEAR_ALPHA = 60, 4.2, 0.030 -- how many, the blur's sigma, the strength of one
 local STREWN: { { number } } = {}
 for i = 1, COPIES do
@@ -53,7 +53,8 @@ for i = 1, COPIES do
     STREWN[i] = { r * math.cos(i * 2.39996), r * math.sin(i * 2.39996), i * 0.61803 % 1 }
 end
 local SPOT, SPOT_EDGE = "afk_screen/glow.png", 3.2 -- the picture's edge, in sigmas
-local STEP = 1.5 -- from one spot to the next, in sigmas
+local STEP = 1.5 -- up to this length a bar is a spot, in sigmas
+local BAR_FILE, BARS = "afk_screen/bar", { 2, 3, 4.5, 6.5, 9, 13, 18, 25, 36, 52, 75, 104 } -- how long bar1.png, bar2.png ... are, in sigmas
 local SHADE = { { 0, 0.88 }, { 0.22, 0.74 }, { 0.38, 0.36 }, { 0.50, 0.10 }, { 0.60, 0 } }
 
 local function slot(faces: { Face }): Slot
@@ -131,22 +132,38 @@ local function prepare(ui: any): (number, number)
         local sign = picture_tries % #SIGNS + 1
         picture_tries += 1
         ui.draw_image(SPOT, 0, 0, 1, 1, 1, 1, 1, 0)
+        ui.draw_image(BAR_FILE .. picture_tries % #BARS + 1 .. ".png", 0, 0, 1, 1, 1, 1, 1, 0)
         pictures[sign] = pictures[sign] or ui.draw_image(picture_path(sign), 0, 0, 1, 1, 1, 1, 1, 0) == true
     end
     return w, h
 end
 
--- A blurred bar of light from x to x + long. strength is its opacity in the middle.
+-- Potato Mode: no glow. The picture of the neon words has its own, and stays.
+local potato = false
+local function set_potato(on: boolean)
+    potato = on
+end
+
+-- A blurred bar of light from x to x + long, as one picture: VISE may look for the file at every call, so the
+-- fewer calls the better. strength is its opacity in the middle.
 local function halo(ui: any, x: number, y: number, long: number, sigma: number, c: Colour, strength: number)
-    if strength <= 0 then
+    if potato or strength <= 0 then
         return
     end
-    local n = math.max(1, math.ceil(long / (STEP * sigma)))
-    local one = 1 - (1 - math.min(strength, 0.9)) ^ (STEP / 2.5066) -- they overlap: sqrt(2 pi) / STEP of them count
-    local edge = SPOT_EDGE * sigma
-    for i = 1, n do
-        ui.draw_image(SPOT, x + (i - 0.5) / n * long - edge, y - edge, 2 * edge, 2 * edge, c[1], c[2], c[3], one)
+    local edge, a, file = SPOT_EDGE * sigma, math.min(strength, 0.9), SPOT
+    if long <= STEP * sigma then -- as good as a spot
+        x, long, a = x + long / 2, 0, 1 - (1 - a) ^ (STEP / 2.5066)
+    else
+        local best, off = 1, math.huge
+        for i, r in BARS do
+            local d = math.abs(math.log(long / (sigma * r)))
+            if d < off then
+                best, off = i, d
+            end
+        end
+        file = BAR_FILE .. best .. ".png"
     end
+    ui.draw_image(file, x - edge, y - edge, long + 2 * edge, 2 * edge, c[1], c[2], c[3], a)
 end
 
 -- Draws with the baseline at y and gives back the width. All in real pixels.
@@ -162,8 +179,8 @@ local function text(ui: any, s: Slot, u: number, x: number, y: number, words: st
         ui.draw_text_px(x, y - px, words, px, c[1], c[2], c[3], a, 2, 0)
         return (ui.measure_text_px(words, px, 2))
     end
-    if glow ~= nil then
-        local wide, tall = ui.measure_text(words, id), face.em * 0.66 * u
+    if glow ~= nil and not potato then
+        local wide, tall = ui.measure_text(words, id), size_of(face, u) / face.line * 0.66 -- not face.em: MAX_LINE may have cut it
         halo(ui, x + tall * 0.2, y - tall * 0.5, wide - tall * 0.4, tall * 0.55, glow, 0.34 * reach * a * strength)
         -- Colours have 256 steps, and one copy is only a few of them: some copies get one step more, so
         -- that the glow does not jump while it breathes.
@@ -253,7 +270,9 @@ local function draw(ui: any, w: number, h: number, dt: number, s: State)
         local x, y = (LEFT - PICTURE.x) * u, (tube - 56 - PICTURE.base) * u
         ui.draw_image(file, x, y, PICTURE.w * u, PICTURE.h * u, 1, 1, 1, lit)
         -- once more, faintly: the letters are full already, only the glow gets stronger
-        ui.draw_image(file, x, y, PICTURE.w * u, PICTURE.h * u, 1, 1, 1, lit * math.clamp(glow - 0.6, 0, 0.8))
+        if not potato then
+            ui.draw_image(file, x, y, PICTURE.w * u, PICTURE.h * u, 1, 1, 1, lit * math.clamp(glow - 0.6, 0, 0.8))
+        end
     else
         text(ui, fonts.title, u, LEFT * u, (tube - 56) * u, SIGNS[sign], { 1, 0.94, 0.97 }, lit, PINK, 1, glow)
     end
@@ -306,4 +325,4 @@ local function sources(): string
         .. ", labels " .. name(fonts.labels)
 end
 
-return { SIGNS = SIGNS, prepare = prepare, draw = draw, sources = sources }
+return { SIGNS = SIGNS, set_potato = set_potato, prepare = prepare, draw = draw, sources = sources }

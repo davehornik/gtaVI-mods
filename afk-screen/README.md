@@ -34,6 +34,8 @@ After 45 seconds without input, or together with the game's own idle camera. You
 
 "Show Now" in the menu shows it right away: close the menu and let go of the controller.
 
+**Potato Mode** in the menu turns the neon glow off, so there is less to draw. Try it if your FPS drops while the screen is up.
+
 ## Good to know
 
 - It only reads the game's statistics. Your save is not changed.

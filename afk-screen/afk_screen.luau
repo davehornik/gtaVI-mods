@@ -1,5 +1,5 @@
 --!strict
--- AFK Screen 1.0.2 for VISE (GTA VI 1.0.2.1)
+-- AFK Screen 1.0.3 for VISE (GTA VI 1.0.2.1)
 --
 -- Leave the controller, keyboard and mouse buttons alone for a while: what you did this session, and in
 -- the whole story, slides in. Any input takes it away. The game is NOT paused, and its own HUD stays: no command that hides it
@@ -9,7 +9,7 @@
 
 local MenuBridge = require("menu_bridge")
 local Look = require("afk_screen_look")
-local VERSION = "1.0.2"
+local VERSION = "1.0.3"
 
 local STEP, LONGEST = 15, 900 -- the wait, in seconds
 local STICK = 0.15 -- a worn stick that rests a little off its middle is not input
@@ -56,8 +56,10 @@ local cfg = {
     show_wasted = stored_bool("show_wasted", true),
     show_total = stored_bool("show_total", true),
     cinematic = stored_bool("cinematic", true), -- come up with the game's idle camera
+    potato = stored_bool("potato", false), -- no glow
     delay = 45, -- seconds; the game's idle camera takes as long
 }
+Look.set_potato(cfg.potato)
 do
     local v = vise.storage.get("wait") -- "delay" and "delay_s" are from older versions
     if type(v) == "number" and v >= STEP and v <= LONGEST then
@@ -664,7 +666,7 @@ vise.events.on("afk_screen:show", show_now)
 
 -- The page has two makers. AFKScreenMenu.asi draws it when it is installed, because only a plugin can
 -- have a value the arrows change; without it the script makes a plainer page of its own.
-local SWITCHES = { "enabled", "cinematic", "metric", "show_time", "show_distance", "show_speed", "show_money", "show_chase", "show_wasted", "show_total" }
+local SWITCHES = { "enabled", "cinematic", "metric", "potato", "show_time", "show_distance", "show_speed", "show_money", "show_chase", "show_wasted", "show_total" }
 local menu_seen = -100.0 -- when the plugin last said its page is up
 local own_page = false
 local next_tell = 0.0
@@ -684,6 +686,9 @@ local function change(key: string, value: any)
         ;(cfg :: any)[key] = on
         vise.storage.set(key, on)
         page:set_toggle(key, on)
+        if key == "potato" then
+            Look.set_potato(on)
+        end
     elseif key == "preview" then
         show_now()
     end
@@ -708,6 +713,7 @@ page:add_action("preview", "Show Now", "Close the menu and let go of the control
     change("preview", true)
 end)
 toggle("metric", "Kilometres", "Off: miles.")
+toggle("potato", "Potato Mode", "No neon glow: less to draw, for slow computers.")
 toggle("show_time", "Show Time Played", "This session, without pauses and time away.")
 toggle("show_distance", "Show Distance", "On foot and in vehicles, this session.")
 toggle("show_speed", "Show Top Speed", "The fastest you went this session.")

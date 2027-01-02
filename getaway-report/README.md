@@ -32,6 +32,7 @@ Under it are up to four numbers. The length of the chase is always there, and at
 - **Getaway Report**: on or off
 - **Kilometres**: off for miles
 - **Stays For**: 5, 8, 12 or 20 seconds
+- **Potato Mode**: no neon glow, so there is less to draw. Try it if your FPS drops while the card is up
 - **Show Last Report**: close the menu and the card comes up again
 
 ## Good to know

@@ -8,7 +8,7 @@ Collection of my GTA VI mods for PC. They run on larp-more-better with VISE 1.2 
 
 Leave the controller alone for a while and a neon sign lights up with what you have been doing in Leonida. Touch anything and it is gone.
 
-**[Download 1.0.2](https://github.com/davehornik/gtaVI-mods/releases/tag/afk-screen-v1.0.2)** · [Read more and settings](afk-screen) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=afk-screen.yml)
+**[Download 1.0.3](https://github.com/davehornik/gtaVI-mods/releases/tag/afk-screen-v1.0.3)** · [Read more and settings](afk-screen) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=afk-screen.yml)
 
 <img src="images/road.png" width="100%" alt="">
 
@@ -38,7 +38,7 @@ Feel the weight of the car. The camera is thrown forward when you brake, pressed
 
 Lose the police, or don't: when the chase is over, a neon card tells you how it went.
 
-**[Download 1.0.0](https://github.com/davehornik/gtaVI-mods/releases/tag/getaway-report-v1.0.0)** · [Read more and settings](getaway-report) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=getaway-report.yml)
+**[Download 1.0.1](https://github.com/davehornik/gtaVI-mods/releases/tag/getaway-report-v1.0.1)** · [Read more and settings](getaway-report) · [Report a problem](https://github.com/davehornik/gtaVI-mods/issues/new?template=getaway-report.yml)
 
 <img src="images/road.png" width="100%" alt="">
 

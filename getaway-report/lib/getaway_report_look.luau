@@ -32,15 +32,16 @@ local WHITE: Colour = { 1, 1, 1 }
 -- The dark behind the card: the soft spot, stretched. It is gone before it gets to the minimap.
 local SHADE = { x = 250, y = 556, wide = 270, tall = 140, strength = 0.88 } -- the middle, and one sigma each way
 
--- The glow: the same text many times, almost clear, strewn like a Gaussian blur, and soft spots of light set
--- side by side further out.
+-- The glow: the same text many times, almost clear, strewn like a Gaussian blur, and a soft bar of light
+-- further out (make_glow.py in AFK Screen).
 local COPIES, NEAR, NEAR_ALPHA = 40, 3.6, 0.045
 local STREWN: { { number } } = {}
 for i = 1, COPIES do
     local r = math.sqrt(-2 * math.log(1 - (i - 0.5) / COPIES))
     STREWN[i] = { r * math.cos(i * 2.39996), r * math.sin(i * 2.39996) }
 end
-local SPOT, SPOT_EDGE, STEP = DIR .. "glow.png", 3.2, 1.5 -- the picture's edge and the way to the next, in sigmas
+local SPOT, SPOT_EDGE, STEP = DIR .. "glow.png", 3.2, 1.5 -- the picture's edge, and up to what length a bar is a spot, in sigmas
+local BAR_FILE, BARS = DIR .. "bar", { 2, 3, 4.5, 6.5, 9, 13, 18, 25 } -- how long bar1.png, bar2.png ... are, in sigmas
 
 local function slot(faces: { Face }): Slot
     return { faces = faces, at = 1, id = nil, ready = false, waited = 0 }
@@ -110,6 +111,7 @@ local function prepare(ui: any): (number, number)
         for _, name in { "glow.png", "star.png", "star-off.png" } do
             ui.draw_image(DIR .. name, 0, 0, 1, 1, 1, 1, 1, 0)
         end
+        ui.draw_image(BAR_FILE .. tries % #BARS + 1 .. ".png", 0, 0, 1, 1, 1, 1, 1, 0)
         pictures[kind] = pictures[kind] or ui.draw_image(DIR .. "own/" .. kind .. ".png", 0, 0, 1, 1, 1, 1, 1, 0) == true
     end
     local all = true
@@ -124,17 +126,32 @@ local function prepare(ui: any): (number, number)
     return w, h
 end
 
--- A blurred bar of light from x to x + long. strength is its opacity in the middle.
+-- Potato Mode: no glow. The picture of the neon words has its own, and stays.
+local potato = false
+local function set_potato(on: boolean)
+    potato = on
+end
+
+-- A blurred bar of light from x to x + long, as one picture: VISE may look for the file at every call, so the
+-- fewer calls the better. strength is its opacity in the middle.
 local function halo(ui: any, x: number, y: number, long: number, sigma: number, c: Colour, strength: number)
-    if strength <= 0 then
+    if potato or strength <= 0 then
         return
     end
-    local n = math.max(1, math.ceil(long / (STEP * sigma)))
-    local one = 1 - (1 - math.min(strength, 0.9)) ^ (STEP / 2.5066) -- they overlap
-    local edge = SPOT_EDGE * sigma
-    for i = 1, n do
-        ui.draw_image(SPOT, x + (i - 0.5) / n * long - edge, y - edge, 2 * edge, 2 * edge, c[1], c[2], c[3], one)
+    local edge, a, file = SPOT_EDGE * sigma, math.min(strength, 0.9), SPOT
+    if long <= STEP * sigma then -- as good as a spot
+        x, long, a = x + long / 2, 0, 1 - (1 - a) ^ (STEP / 2.5066)
+    else
+        local best, off = 1, math.huge
+        for i, r in BARS do
+            local d = math.abs(math.log(long / (sigma * r)))
+            if d < off then
+                best, off = i, d
+            end
+        end
+        file = BAR_FILE .. best .. ".png"
     end
+    ui.draw_image(file, x - edge, y - edge, long + 2 * edge, 2 * edge, c[1], c[2], c[3], a)
 end
 
 -- Draws with the baseline at y and gives back the width. All in real pixels.
@@ -147,7 +164,7 @@ local function text(ui: any, s: Slot, u: number, x: number, y: number, words: st
         return (ui.measure_text_px(words, px, 2))
     end
     local top = y - size_of(face, u) * face.base
-    if glow ~= nil then
+    if glow ~= nil and not potato then
         local wide, tall = ui.measure_text(words, id), face.em * 0.66 * u
         halo(ui, x + tall * 0.2, y - tall * 0.5, wide - tall * 0.4, tall * 0.55, glow, 0.32 * a)
         for _, spot in STREWN do
@@ -245,4 +262,4 @@ local function sources(): string
     return n .. " of " .. #KINDS .. " words are pictures, numbers " .. (if s.ready then s.faces[s.at].path else "none")
 end
 
-return { prepare = prepare, draw = draw, sources = sources }
+return { prepare = prepare, set_potato = set_potato, draw = draw, sources = sources }
