@@ -21,7 +21,7 @@
 #include "motion.h"
 #include "mods_page.h"
 
-#define VERSION "1.2.0"
+#define VERSION "1.2.1"
 #define GAME_STAMP 0x6AF783D4u
 #define GAME_SIZE 0x0B06D000u
 #define RVA_CALL 0x04A24896ull
@@ -476,8 +476,8 @@ static const char DEFAULT_INI[] =
 enum { ENABLED, BRAKE, SPEEDUP, CORNER, SMOOTH, FIRST, THIRD, THIRD_K, N_SET };
 static const struct { const wchar_t *key; int def, lo, hi, step; const char *label, *help; } SET[N_SET] = {
     { L"enabled", 1, 0, 1, 1, "G-Force Camera", "The camera gives way when you brake, speed up and turn. Saved to GForceCamera.ini." },
-    { L"brake_cm", 18, 0, 45, 1, "Braking (cm)", "How far you are thrown forward under hard braking." },
-    { L"accel_cm", 12, 0, 45, 1, "Acceleration (cm)", "How far you are pressed back at full throttle." },
+    { L"brake_cm", 18, 0, 45, 1, "Braking (cm)", "How far you are thrown forward under hard braking. In first person never more than 24." },
+    { L"accel_cm", 12, 0, 45, 1, "Acceleration (cm)", "How far you are pressed back at full throttle. In first person never more than 12: the seat is behind you." },
     { L"corner_cm", 8, 0, 45, 1, "Corners (cm)", "How far you are thrown to the outside of a corner." },
     { L"smooth", 100, 30, 300, 10, "Smoothness (%)", "Lower: quicker. Higher: slower and softer." },
     { L"first_person", 1, 0, 1, 1, "In First Person", "Move the camera in first person." },

@@ -19,7 +19,7 @@ Feel the weight of the car. The camera is thrown forward when you brake, pressed
 
 In the game: Esc -> VISE Plugins -> madPsyko's Mods, the tab **G-Force**. The page needs a recent VISE, I use 1.2.6. The same settings are in the VISE menu, under Extensions & Custom Menus -> G-Force Camera.
 
-- **Braking, Acceleration, Corners**: how far the camera moves at most, each in centimetres.
+- **Braking, Acceleration, Corners**: how far the camera moves at most, each in centimetres. In first person it stops at 24 cm forward and 12 cm back, whatever you set, so that you don't end up in the seat.
 - **Smoothness**: lower is quicker, higher is slower and softer.
 - **In First Person, In Third Person**: turn it on or off for each view.
 - **Third Person Strength**: the camera is farther away there, so it moves twice as much by default.
@@ -36,7 +36,7 @@ All of it is also in `bin/plugins/GForceCamera.ini`. The file is made on the fir
 
 ## Compatibility
 
-Made and tested on larp-more-better with VISE 1.2.6 and game build 1.0.2.1. A player reported that it works on Tequila too. I don't have that or other launchers, such as VODKA, here to test.
+Made and tested on larp-more-better with game build 1.0.2.1 and VISE 1.2.6, this version with VISE 1.3.0. A player reported that it works on Tequila too. I don't have that or other launchers, such as VODKA, here to test.
 
 If something goes wrong, please open an [issue](https://github.com/davehornik/gtaVI-mods/issues/new/choose) and write:
 

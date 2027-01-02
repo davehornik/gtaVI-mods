@@ -126,7 +126,7 @@ int main(void)
     OK(*pages == 1 && *live == 8 + 3 + 2 && row("Braking")->v == 18 && !strcmp(row("Now")->text, "third person"));
     act("Strong"); drive(0, 0, 0.3); OK(row("Braking")->v == 32 && row("Smoothness")->v == 80); press("In Third", 0); drive(0, 0, 1.6);
     OK(GetPrivateProfileIntA("GForceCamera", "brake_cm", 0, ini) == 32 && GetPrivateProfileIntA("GForceCamera", "third_person", 9, ini) == 0);
-    vel[1] = 40; drive(0, 0, 0.3); drive(0, -10, 0.8); OK(dy == 0); first = 1; drive(0, -10, 0.8); printf("     strong: %+.3f\n", dy); OK(dy > 0.27f);
+    vel[1] = 40; drive(0, 0, 0.3); drive(0, -10, 0.8); OK(dy == 0); first = 1; drive(0, -10, 0.8); printf("     strong: %+.3f\n", dy); OK(dy > 0.20f && dy < 0.241f);
     press("G-Force Camera", 0); { double t0 = now_(); drive(0, -10, 1.6); OK(dy == 0); while (strcmp(row("Now")->text, "turned off") && now_() - t0 < 5) drive(0, 0, 0.05); printf("     the menu says so after %.2f s\n", now_() - t0); OK(now_() - t0 < 3); }
     act("Reset"); drive(0, 0, 0.3); OK(row("Braking")->v == 18 && row("G-Force")->v == 1 && row("In Third")->v == 1);
     WritePrivateProfileStringA("GForceCamera", "brake_cm", "900", ini); drive(0, 0, 2.6); WritePrivateProfileStringA("GForceCamera", "brake_cm", "999", ini); drive(0, 0, 1.4); OK(row("Braking")->v == 45);   // by hand, too much

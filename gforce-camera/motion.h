@@ -13,6 +13,11 @@ typedef struct {
     int in_first, in_third;
 } Settings;
 
+// The seat is right behind the eyes: farther back than this, first person looks through the headrest.
+#define SEAT 0.12f
+// And forward: past this the dashboard comes too close for comfort.
+#define DASH 0.24f
+
 enum { VIEW_NONE, VIEW_FIRST, VIEW_THIRD };
 
 // What the script says, once per tick.
@@ -117,7 +122,9 @@ static void camera_step(Camera *c, const Settings *s, const Pull *now, float dt,
     if (c->view == VIEW_NONE || !(c->view == VIEW_FIRST ? s->in_first : s->in_third))
         return;
     float k = c->view == VIEW_THIRD ? s->third : 1;
-    float along = c->along.at * (c->along.at > 0 ? s->brake : s->accel) * k, across = c->across.at * s->corner * k;
+    int first = c->view == VIEW_FIRST;
+    float back = first ? fminf(s->accel, SEAT) : s->accel, front = first ? fminf(s->brake, DASH) : s->brake;
+    float along = c->along.at * (c->along.at > 0 ? front : back) * k, across = c->across.at * s->corner * k;
     for (int i = 0; i < 2; i++)
         move[i] = clampf(c->ahead[i] * along + c->right[i] * across, -2, 2);
 }
